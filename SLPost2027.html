@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sri Lanka Post Foreign Rate Calculator (Effective 01 Jan 2027)</title>
+<style>
+  :root {
+    --primary: #b91c1c;
+    --primary-dark: #991b1b;
+    --accent: #eab308;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --blue: #1d4ed8;
+    --blue-bg: #dbeafe;
+    --amber-bg: #fef3c7;
+    --amber-text: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    padding: 20px 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+  .header-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.35rem; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+  .badge-date {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .container {
+    max-width: 1080px;
+    margin: 20px auto 48px;
+    padding: 0 16px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+    margin-bottom: 18px;
+  }
+  .grid-inputs {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 0.8fr;
+    gap: 14px;
+    align-items: end;
+  }
+  @media (max-width: 760px) {
+    .grid-inputs { grid-template-columns: 1fr; }
+  }
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.98rem;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus { border-color: var(--primary); }
+  .search-wrap { position: relative; }
+  .dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-height: 270px;
+    overflow-y: auto;
+    box-shadow: 0 10px 25px rgba(15,23,42,0.14);
+    z-index: 50;
+    display: none;
+  }
+  .dropdown.open { display: block; }
+  .drop-item {
+    padding: 10px 12px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.92rem;
+  }
+  .drop-item:hover, .drop-item.active { background: #fef2f2; }
+  .group-pill {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .weight-row { display: flex; gap: 8px; }
+  .weight-row input { flex: 1; }
+  .weight-row select { width: 82px; }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .chip {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    color: #334155;
+  }
+  .chip:hover { background: #fee2e2; border-color: #fca5a5; color: var(--primary-dark); }
+  .addons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .addon-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--text);
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin: 0;
+  }
+  .country-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .country-title { font-size: 1.2rem; font-weight: 700; margin: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .tag-red { background: #fee2e2; color: #991b1b; }
+  .tag-green { background: var(--green-bg); color: var(--green); }
+  .tag-blue { background: var(--blue-bg); color: var(--blue); }
+  .tag-gray { background: #f1f5f9; color: #475569; }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
+    gap: 14px;
+  }
+  .rate-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 13px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .rate-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.07); }
+  .rate-card.highlight { border-color: #16a34a; background: #f0fdf4; }
+  .rate-card.disabled { opacity: 0.6; background: #f8fafc; }
+  .rc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .rc-name { font-weight: 700; font-size: 0.98rem; }
+  .rc-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .rc-price {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    margin: 12px 0 4px;
+  }
+  .rate-card.highlight .rc-price { color: var(--green); }
+  .rc-usd { font-size: 0.84rem; font-weight: 600; color: var(--blue); }
+  .rc-formula {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .notice {
+    background: var(--amber-bg);
+    color: var(--amber-text);
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.84rem;
+    margin-top: 16px;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-weight: 600;
+    font-size: 0.86rem;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; font-weight: 700; color: #334155; }
+  .right { text-align: right; font-weight: 600; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>🇱🇰 Sri Lanka Post — Foreign Rate Calculator</h1>
+      <p>විදේශ තැපැල් ගාස්තු සංශෝධනය (Circular 24/2026) • Air Mail, TDS, U-Packet, EMS, Air/SAL/Sea Parcel</p>
+    </div>
+    <div class="badge-date">Effective: 01 Jan 2027 • LKR</div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('calc', this)">📦 Rate Calculator</button>
+    <button class="tab-btn" onclick="switchTab('special', this)">🧾 Special Services Fees</button>
+    <button class="tab-btn" onclick="switchTab('rules', this)">📌 2027 New Rules</button>
+  </div>
+
+  <!-- CALCULATOR TAB -->
+  <div id="tab-calc">
+    <div class="panel">
+      <div class="grid-inputs">
+        <div class="search-wrap">
+          <label for="countryInput">Destination Country (රට තෝරන්න / Type කරන්න)</label>
+          <input type="text" id="countryInput" placeholder="e.g. USA, UK, Australia, Japan, UAE, Germany..." autocomplete="off" />
+          <div id="dropdown" class="dropdown"></div>
+        </div>
+        <div>
+          <label for="weightInput">Weight (බර)</label>
+          <div class="weight-row">
+            <input type="number" id="weightInput" value="250" min="1" step="any" />
+            <select id="unitSelect">
+              <option value="g" selected>g</option>
+              <option value="kg">kg</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="usdRate">USD Rate (Optional Rs/USD)</label>
+          <input type="number" id="usdRate" value="300" min="1" step="1" />
+        </div>
+      </div>
+
+      <div class="presets">
+        <span style="font-size:0.78rem;color:var(--muted);align-self:center;margin-right:4px;">Quick weight:</span>
+        <button class="chip" onclick="setWeight(20,'g')">20g</button>
+        <button class="chip" onclick="setWeight(50,'g')">50g</button>
+        <button class="chip" onclick="setWeight(100,'g')">100g</button>
+        <button class="chip" onclick="setWeight(250,'g')">250g</button>
+        <button class="chip" onclick="setWeight(500,'g')">500g</button>
+        <button class="chip" onclick="setWeight(1,'kg')">1 kg</button>
+        <button class="chip" onclick="setWeight(2,'kg')">2 kg</button>
+        <button class="chip" onclick="setWeight(5,'kg')">5 kg</button>
+      </div>
+
+      <div class="addons">
+        <label class="addon-label"><input type="checkbox" id="optReg" onchange="calculate()"> Registration (+Rs. 1,550)</label>
+        <label class="addon-label"><input type="checkbox" id="optIns" onchange="calculate()"> Insured Fee (+Rs. 1,700)</label>
+        <label class="addon-label"><input type="checkbox" id="optAr" onchange="calculate()"> Advice of Delivery (+Rs. 500)</label>
+        <label class="addon-label"><input type="checkbox" id="optLate" onchange="calculate()"> Late Fee (+Rs. 50)</label>
+      </div>
+    </div>
+
+    <div id="resultsArea"></div>
+  </div>
+
+  <!-- SPECIAL SERVICES TAB -->
+  <div id="tab-special" class="panel hidden">
+    <h2 style="margin-top:0;font-size:1.1rem;">(C) Special Services for Foreign Air / Sea Mail</h2>
+    <table>
+      <thead><tr><th>Service</th><th class="right">Rate (LKR)</th></tr></thead>
+      <tbody>
+        <tr><td>1(a). Ordinary Inquiry (Registered Articles, Parcels, EMS)</td><td class="right">Free</td></tr>
+        <tr><td>1(b). Inquiry requesting Written Proof or POD (Reg / Parcel / EMS)</td><td class="right">Rs. 200</td></tr>
+        <tr><td>2. Registration Fee (ලියාපදිංචි ගාස්තු)</td><td class="right">Rs. 1,550</td></tr>
+        <tr><td>3. Insured Fee (රක්ෂණ ගාස්තු)</td><td class="right">Rs. 1,700</td></tr>
+        <tr><td>4. Advice of Delivery for Registered Article (at posting)</td><td class="right">Rs. 500</td></tr>
+        <tr><td>5. Withdrawal / Alteration or Correction of Address (via CN17, Cash only)</td><td class="right">Rs. 610</td></tr>
+        <tr><td>6. Minimum Surcharge on Underpaid Articles (in addition to postage)</td><td class="right">Rs. 280</td></tr>
+        <tr><td>7. Delivery Handling Charges — Packet (Customs detained)</td><td class="right">Rs. 200</td></tr>
+        <tr><td>8. Delivery Handling Charges — Parcel &amp; EMS (Customs detained)</td><td class="right">Rs. 300</td></tr>
+        <tr><td>9. Fumigation Fees</td><td class="right">As decided by Customs</td></tr>
+        <tr><td>10. Warehousing Charges (after 5 days on request)</td><td class="right">Rs. 100 / day</td></tr>
+        <tr><td>11. Late Fee for Posting (Per Item)</td><td class="right">Rs. 50</td></tr>
+        <tr><td>12. Literature for the Blind (Via Sea Mail)</td><td class="right">Free</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2027 RULES TAB -->
+  <div id="tab-rules" class="panel hidden">
+    <h2 style="margin-top:0;font-size:1.1rem;">2027.01.01 සිට ක්‍රියාත්මක වන ප්‍රධාන වෙනස්කම් (Circular 24/2026)</h2>
+    <ul style="padding-left:20px;">
+      <li><strong>මුද්දර vs මුදල් (Cash Only):</strong> සාමාන්‍ය ලිපි, තැපැල්පත් සහ මුද්‍රිත ද්‍රව්‍ය සඳහා පමණක් මුද්දර භාවිතා වේ. <strong>U-Packet, TDS, සියලුම Foreign Parcels (Air/SAL/Sea)</strong> සහ අනෙකුත් සේවා ගාස්තු සියල්ල <strong>මුදලින් (Cash)</strong> පමණි.</li>
+      <li><strong>TDS (Tracked Delivery Service):</strong> 2kg දක්වා tracking සහිත සේවාවේ ගාස්තු කාණ්ඩය 250g සිට <strong>50g කාණ්ඩ</strong> දක්වා සංශෝධනය කර ඇත.</li>
+      <li><strong>U-Packet (Untracked Small Packet):</strong> CN 22 පෝරම පිටපත් 3ක් අනිවාර්ය වේ. කුවිතාන්සියක් ලැබුණද Tracking හෝ විමසීම්/පැමිණිලි භාරගැනීම අදාළ නොවේ.</li>
+      <li><strong>Foreign Parcels (Air / SAL / Sea):</strong> CN 23 පෝරම පිටපත් 5ක් මුදල් කුවිතාන්සිය ලෙස භාවිතා වේ.</li>
+      <li><strong>සේවා ක්‍රියාත්මක රටවල්:</strong> ගැසට් පත්‍රයේ සඳහන් සියලු රටවලට සෑම අවස්ථාවකම ගුවන්/මුහුදු සේවා ක්‍රියාත්මක නොවිය හැකි බැවින් පිටත් කිරීමට පෙර තැපැල් කාර්යාලයෙන් හෝ 1950 අමතා තහවුරු කරගන්න.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// 1. AIRMAIL RATES BY GROUP (A-H)
+const AIR_RATES = {
+  letterF:  {A:150,B:160,C:180,D:190,E:200,F:220,G:230,H:290},
+  letterA:  {A:40, B:45, C:50, D:60, E:65, F:70, G:75, H:105},
+  printF:   {A:150,B:160,C:170,D:180,E:190,F:210,G:220,H:280},
+  printA:   {A:40, B:45, C:50, D:55, E:65, F:70, G:75, H:105},
+  postcard: {A:100,B:100,C:100,D:150,E:150,F:150,G:180,H:200},
+  aero:     130,
+  upackF:   {A:570,B:600,C:640,D:670,E:700,F:730,G:770,H:920},
+  upackA:   {A:195,B:225,C:255,D:290,E:320,F:350,G:385,H:535},
+  tdsF:     {A:750,B:790,C:820,D:850,E:880,F:910,G:950,H:1100},
+  tdsA:     {A:195,B:225,C:255,D:290,E:320,F:350,G:385,H:535}
+};
+
+// 2. ALL 240 AIR MAIL COUNTRIES
+const AIR_COUNTRIES = {
+  "Afghanistan":"C","Albania":"E","Algeria":"E","Andorra":"E","Angola":"E","Anguilla":"H",
+  "Antigua and Barbuda":"H","Argentina":"H","Armenia":"G","Aruba":"H","Ascension":"H","Australia":"E",
+  "Austria":"D","Azerbaijan":"C","Bahamas":"H","Bahrain":"B","Bangladesh":"B","Barbados":"H",
+  "Belarus":"D","Belgium":"E","Belize":"H","Benin":"G","Bermuda":"H","Bhutan":"B",
+  "Bolivia":"H","Bosnia and Herzegovina":"E","Botswana":"D","Brazil":"H","Brunei Darussalam":"C","Bulgaria":"D",
+  "Burkina Faso":"G","Burundi":"E","Cambodia":"B","Cameroon":"G","Canada":"H","Canary Islands":"E",
+  "Cape Verde":"G","Cayman Island":"H","Central African Rep.":"G","Chad":"G","Chile":"H","China":"C",
+  "Christmas Island":"E","Cocos (Keeling) Islands":"E","Colombia":"H","Comoros":"E","Congo (Democratic Republic)":"H","Congo (Rep.)":"H",
+  "Cook Islands":"G","Costa Rica":"H","Ivory Coast (Côte d'Ivoire)":"G","Croatia":"D","Cuba":"H","Curacao":"H",
+  "Cyprus":"C","Czechia (Czech Rep)":"D","Denmark":"E","Djibouti":"C","Dominica":"H","Dominican Republic":"H",
+  "East Timor - Timor-Leste (Dem. Rep.)":"G","Ecuador":"H","Egypt":"C","El Salvador":"H","Equatorial Guinea":"G","Eritrea":"C",
+  "Estonia":"F","Eswatini (Swaziland)":"D","Ethiopia":"D","Falkland Island":"H","Faroe Islands":"E","Fiji":"G",
+  "Finland":"D","France":"E","French Guiana":"H","French Polynesia":"H","Gabon":"F","Gambia":"G",
+  "Georgia":"G","Germany":"E","Ghana":"G","Gibraltar":"F","Great Britain (United Kingdom)":"E","Greece":"D",
+  "Greenland":"F","Grenada":"H","Guadeloupe":"H","Guam":"H","Guatemala":"H","Guernsey":"E",
+  "Guinea":"H","Guinea-Bissau":"G","Guyana":"H","Haiti":"H","Honduras":"H","Hong Kong":"C",
+  "Hungary":"D","Iceland":"F","India":"A","Indonesia":"B","Iran (Islamic Rep.)":"C","Iraq":"C",
+  "Ireland":"E","Isle of Man":"E","Israel":"C","Italy":"E","Jamaica":"H","Japan":"D",
+  "Jersey":"E","Jordan":"C","Kazakhstan":"D","Kenya":"C","Kiribati":"G","Korea North (Dem. People's Rep. of)":"D",
+  "Korea South (Rep. of)":"D","Kosovo":"E","Kuwait":"C","Kyrgyzstan":"D","Lao People's Dem. Rep.":"B","Latvia":"D",
+  "Lebanon":"C","Lesotho":"D","Liberia":"G","Libya":"G","Liechtenstein":"E","Lithuania":"D",
+  "Luxembourg":"E","Macao":"C","Madagascar":"E","Malawi":"E","Malaysia":"B","Maldives":"A",
+  "Mali":"G","Malta":"F","Mariana Islands":"H","Marshall Islands":"H","Martinique":"H","Mauritania":"G",
+  "Mauritius":"F","Mayotte":"H","Mexico":"H","Micronesia (Federated States of)":"H","Moldova (Rep. of)":"F","Monaco":"E",
+  "Mongolia":"D","Montenegro":"H","Montserrat":"H","Morocco":"F","Mozambique":"D","Myanmar":"B",
+  "Namibia":"E","Nauru":"G","Nepal":"B","Netherlands (Kingdom of the)":"E","New Caledonia":"G","New Zealand":"F",
+  "Nicaragua":"H","Niger":"G","Nigeria":"E","Niue":"G","Norfolk Island":"E","North Macedonia":"D",
+  "Norway":"E","Oman":"B","Pakistan":"B","Palau":"H","Palestine":"D","Panama":"H",
+  "Papua New Guinea":"D","Paraguay":"H","Peru":"H","Philippines":"C","Pitcairn Islands":"H","Poland":"D",
+  "Portugal":"E","Puerto Rico":"H","Qatar":"B","Réunion":"E","Romania":"F","Russian Federation":"D",
+  "Rwanda":"E","Samoa American":"G","Samoa Western":"G","San Marino":"E","Sao Tome and Principe":"F","Saudi Arabia":"C",
+  "Senegal":"G","Serbia":"D","Seychelles":"B","Sierra Leone":"G","Singapore":"B","Sint Maarten (NL)":"H",
+  "Slovakia":"G","Slovenia":"D","Solomon Islands":"F","Somalia":"D","South Africa":"D","South Georgia & South Sandwich Islands":"E",
+  "South Sudan":"D","Spain":"E","St. Helena":"H","St. Kitts (St. Christopher) and Nevis":"H","St. Lucia":"H","St. Pierre and Miquelon":"G",
+  "St. Vincent & the Grenadines":"H","Sudan":"D","Suriname":"H","Sweden":"D","Switzerland":"E","Syrian Arab Rep.":"G",
+  "Taiwan":"C","Tajikistan":"C","Tanzania (United Rep. of)":"E","Thailand":"B","Togo":"G","Tokelau":"F",
+  "Tonga":"G","Trinidad and Tobago":"H","Tristan DA Cunha":"E","Tunisia":"E","Türkiye (Turkey)":"D","Turkmenistan":"C",
+  "Turks and Caicos Islands":"H","Tuvalu":"G","UAE (United Arab Emirates)":"B","Uganda":"E","Ukraine":"D","Uruguay":"H",
+  "USA (United States of America)":"H","Uzbekistan":"C","Vanuatu":"F","Vatican":"E","Venezuela (Bolivarian Rep.)":"H","Viet Nam":"B",
+  "Virgin Islands (GB)":"E","Virgin Islands (USA)":"H","Wallis and Futuna Islands":"G","Yemen":"G","Zambia":"E","Zimbabwe":"D"
+};
+
+// 3. AIR PARCEL & SAL PARCEL (105 countries): [AirFirst500g, AirAdd500g, SalFirst500g, SalAdd500g]
+const PARCEL_DATA = {
+  "Argentina":[6800,2640,6050,1940],"Armenia":[5400,1010,5100,770],"Australia":[5950,1850,5500,1440],
+  "Austria":[6180,1310,5400,960],"Azerbaijan":[4650,1010,4350,780],"Bahrain":[3850,790,3650,580],
+  "Bangladesh":[3500,650,3350,500],"Belarus":[6550,1720,6200,1250],"Belgium":[8450,1550,6950,1130],
+  "Bhutan":[4800,560,4650,410],"Botswana":[6240,1370,4700,950],"Brazil":[7700,2760,7000,2090],
+  "Brunei Darussalam":[3350,780,3100,560],"Bulgaria":[4680,1250,4200,910],"Cambodia":[3350,630,3200,500],
+  "Canada":[7610,2870,6500,2140],"Chile":[7750,3010,6950,2260],"China":[5070,1330,4400,990],
+  "Croatia":[4550,1300,4150,940],"Cuba":[6110,2810,5100,2050],"Cyprus":[5150,1050,4850,770],
+  "Czechia (Czech Rep)":[4940,1390,4200,1010],"Denmark":[6500,1400,5850,1030],"Egypt":[5270,1310,4550,920],
+  "Estonia":[5500,1350,5100,1000],"Ethiopia":[3700,1110,3450,900],"Fiji":[5330,2170,4300,1360],
+  "Finland":[7670,1420,6850,1040],"France":[6890,1490,6050,1090],"Georgia":[6050,1230,5750,980],
+  "Germany":[8650,1500,8000,1120],"Great Britain (United Kingdom)":[8650,1960,7750,1510],"Greece":[5070,1310,4700,980],
+  "Hong Kong":[6570,940,5800,690],"Hungary":[6310,1440,5800,1080],"Iceland":[7650,1800,7150,1330],
+  "India":[5460,680,4850,480],"Indonesia":[5070,1200,4600,820],"Iran (Islamic Rep.)":[6700,1090,6450,870],
+  "Iraq":[3950,910,3650,670],"Ireland":[5720,1590,4850,1160],"Israel":[5270,1070,4900,790],
+  "Italy":[5920,1470,5250,1080],"Japan":[5200,1300,4800,960],"Jordan":[4150,1000,3850,740],
+  "Kenya":[4450,990,4150,730],"Korea South (Rep. of)":[5530,1160,4700,830],"Kuwait":[3900,810,3350,570],
+  "Kyrgyzstan":[3700,830,3450,650],"Latvia":[4420,1420,4000,1040],"Lebanon":[4490,1070,4000,770],
+  "Libya":[4600,1430,4200,1080],"Lithuania":[5980,1340,5100,950],"Luxembourg":[5790,1400,5300,1020],
+  "Macao":[5790,950,5000,700],"Madagascar":[5200,970,4900,730],"Malaysia":[4490,770,4150,560],
+  "Maldives":[3710,350,3250,240],"Malta":[5600,1430,5200,1090],"Mauritius":[4940,1700,4150,840],
+  "Mexico":[6150,2900,5300,2100],"Moldova (Rep. of)":[5200,1290,4850,980],"Morocco":[5300,1650,4800,1210],
+  "Myanmar":[3450,660,3050,400],"Nepal":[3150,560,2950,400],"Netherlands (Kingdom of the)":[5980,1510,5350,1110],
+  "New Zealand":[6850,2120,6300,1610],"Nigeria":[6440,1680,5450,1270],"Norway":[8840,1610,7650,1190],
+  "Oman":[4100,660,3850,480],"Pakistan":[3800,650,3600,480],"Panama":[5400,2850,4550,2040],
+  "Papua New Guinea":[7480,1780,5900,1280],"Peru":[7200,3150,6350,2330],"Philippines":[3510,1050,3150,730],
+  "Poland":[6240,1460,5700,1090],"Portugal":[7280,1730,6050,1260],"Qatar":[3770,770,3550,550],
+  "Romania":[7450,1430,7100,1120],"Russian Federation":[8520,1900,7600,1470],"Rwanda":[4200,1070,3900,800],
+  "Saudi Arabia":[3800,1030,3550,800],"Senegal":[5150,1820,4600,1330],"Serbia":[6110,1270,5300,930],
+  "Seychelles":[3190,650,2850,460],"Singapore":[4290,660,4050,480],"Slovenia":[4880,1350,4200,970],
+  "Solomon Islands":[4000,1550,3500,1120],"South Africa":[5850,1370,5500,1050],"Spain":[6500,1630,5750,1200],
+  "Sweden":[7450,1440,7050,1080],"Switzerland":[5790,1470,5100,1080],"Syrian Arab Rep.":[3600,1020,5300,770],
+  "Taiwan":[4810,1000,4150,720],"Tanzania (United Rep. of)":[4050,1000,3800,780],"Thailand":[4160,730,3800,530],
+  "Türkiye (Turkey)":[7150,1520,6800,1210],"UAE (United Arab Emirates)":[3640,720,3400,520],"Uganda":[4250,1010,3900,760],
+  "Ukraine":[8000,1380,6650,1000],"USA (United States of America)":[6850,3070,6100,2380],"Viet Nam":[3450,730,3250,590],
+  "Yemen":[5070,2430,3250,1220],"Zambia":[4000,1150,3650,860],"Zimbabwe":[5000,1230,4700,940]
+};
+
+// 4. SEA MAIL & SEA PARCEL (38 countries): [First1kg, Add1kg]
+const SEA_PARCEL = {
+  "Australia":[5530,1370],"Austria":[9950,2200],"Belarus":[8600,2620],"Canada":[7150,2340],
+  "China":[6310,1910],"Czechia (Czech Rep)":[8710,2270],"Denmark":[7870,2330],"Finland":[9150,2500],
+  "France":[6890,1380],"Germany":[9360,1520],"Great Britain (United Kingdom)":[9170,2370],"Greece":[5660,1820],
+  "Hong Kong":[6890,1180],"Iceland":[12220,2560],"India":[5010,780],"Ireland":[6890,2360],
+  "Israel":[8000,2390],"Italy":[7800,2890],"Japan":[5590,1060],"Korea South (Rep. of)":[7020,2210],
+  "Malaysia":[6310,2180],"Maldives":[3640,790],"Myanmar":[6250,2980],"Netherlands (Kingdom of the)":[7280,2380],
+  "New Zealand":[9100,2820],"Norway":[15800,7800],"Philippines":[5010,2100],"Poland":[9170,3400],
+  "Russian Federation":[12810,3230],"Singapore":[4550,820],"South Africa":[5850,1640],"Spain":[7670,2370],
+  "Sweden":[11180,2390],"Switzerland":[9490,2270],"Thailand":[6050,2140],"UAE (United Arab Emirates)":[3970,930],
+  "Ukraine":[10920,3840],"USA (United States of America)":[5460,2090]
+};
+const SEA_MAIL = {
+  letters: [[20,170],[50,310],[100,570],[250,1320],[500,2570],[1000,5100],[2000,10110]],
+  printed: [[20,160],[50,300],[100,530],[250,1260],[500,2470],[1000,4890],[2000,9720]],
+  packets: [[100,800],[250,1390],[500,2460],[1000,4610]]
+};
+
+// 5. EMS RATES (104 countries, up to 5kg): [250g, 500g, 1kg, 1.5kg, 2kg, 2.5kg, 3kg, 3.5kg, 4kg, 4.5kg, 5kg]
+const EMS_SLABS_G = [250, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000];
+const EMS_DATA = {
+  "Argentina":[7550,8750,11150,13715,16510,20000,22400,24750,27625,30420,33150],
+  "Armenia":[7100,7600,8450,9350,10200,12500,13300,14200,15000,15900,16700],
+  "Australia":[9000,9800,11350,12850,14350,15850,17400,19565,21710,23855,26000],
+  "Austria":[6200,8060,9360,10660,11960,13260,14560,15860,17160,18460,19760],
+  "Azerbaijan":[6150,6600,7450,8250,9100,9850,10650,11500,12250,13100,13900],
+  "Bahrain":[6105,6450,7100,9100,8350,9000,11375,12090,12870,13585,13585],
+  "Bangladesh":[5250,5450,5900,6350,6700,7800,8200,8600,8950,9350,9750],
+  "Belarus":[6380,6985,9555,9555,10400,13585,13585,13850,17615,17615,17250],
+  "Belgium":[6955,7735,9165,10595,12090,13520,14950,16380,17875,19305,20735],
+  "Bhutan":[5950,6200,6700,7150,7930,8905,8905,9240,10120,10945,11825],
+  "Botswana":[6350,8125,9360,10595,11830,13065,14365,15600,16835,18070,19305],
+  "Brazil":[9300,10450,12800,15200,17500,19800,22100,24400,26800,29100,31400],
+  "Brunei Darussalam":[3575,3960,4620,5280,5940,6600,7260,7920,8580,9185,9845],
+  "Bulgaria":[5395,5980,7215,8385,9620,10790,11960,13195,14365,15600,16770],
+  "Cambodia":[3400,3700,4250,4750,5250,5700,6200,6700,7200,7750,8250],
+  "Canada":[6350,7735,10725,13715,16770,19760,22750,25740,28795,31785,34775],
+  "Chile":[7800,9150,11700,14250,16850,19350,21900,24400,26950,29550,32050],
+  "China":[4800,5300,6350,7800,9425,11950,12950,14430,16120,17745,19435],
+  "Croatia":[5720,6435,7735,9035,10335,11635,13000,14300,15600,16900,18265],
+  "Cuba":[7050,8350,11050,13650,16250,18850,21450,24050,26700,29250,31850],
+  "Cyprus":[5700,7345,8385,9425,10465,11505,12545,13585,14625,15600,16640],
+  "Czechia (Czech Rep)":[5720,6435,7800,9100,10465,11830,13130,14495,15860,17160,18525],
+  "Denmark":[8750,9490,10920,12285,13650,15015,16380,17745,19110,20475,21840],
+  "Egypt":[5300,5800,7865,8970,10075,11180,12285,13390,14495,15600,16705],
+  "Estonia":[6100,6750,8050,9250,10500,11700,12950,14150,15400,16600,17800],
+  "Ethiopia":[6600,7050,7850,8700,9450,10300,11050,11900,12650,13400,14250],
+  "Fiji":[4150,5050,6900,8700,10500,12250,14100,15850,17650,19400,21250],
+  "Finland":[8255,8970,10270,11570,12870,14170,15470,16770,18070,19370,20670],
+  "France":[6825,7735,9490,11245,11245,14820,16575,18330,20085,21840,23595],
+  "Georgia":[6150,6650,7600,8400,9300,10200,11050,11950,12750,13650,14500],
+  "Germany":[10500,11200,12600,13900,15250,16600,17950,19250,20550,21900,23200],
+  "Great Britain (United Kingdom)":[8525,10855,12350,13845,15340,16835,18265,19760,21255,22750,24245],
+  "Greece":[6250,8060,9230,10400,11570,12740,13910,15080,16250,17420,18590],
+  "Hong Kong":[7750,8150,8850,9500,10250,13260,14040,14820,15600,16380,17160],
+  "Hungary":[6350,8190,9425,10725,11960,13260,14495,15795,17030,18330,19565],
+  "Iceland":[9750,10600,12250,13850,15450,17050,18700,20300,21900,23500,25100],
+  "India":[5005,5390,6105,6765,7480,8140,8800,9515,10175,10890,11550],
+  "Indonesia":[6110,6500,7345,8190,8190,8855,9570,10285,11000,11715,12375],
+  "Iran (Islamic Rep.)":[7410,8060,9230,10400,11570,12740,13910,15080,16250,17420,18590],
+  "Iraq":[4180,4565,5335,6050,6820,7590,8360,9075,9845,10615,11385],
+  "Ireland":[8255,9035,10595,12155,13650,15210,16770,18330,19890,21385,22945],
+  "Israel":[8580,9100,10075,11050,12090,13065,14040,15015,16055,17030,18005],
+  "Italy":[6650,8580,9945,11375,12740,14105,15535,16900,18265,19695,21060],
+  "Japan":[8950,9550,10750,11900,13050,14200,15350,16450,17600,18750,19900],
+  "Jordan":[7345,7865,8840,9815,10790,11765,12740,13780,14755,15730,16705],
+  "Kenya":[6215,6600,8710,9685,10595,11505,12415,13325,14235,15210,16120],
+  "Korea South (Rep. of)":[8150,8650,9650,10600,11550,12550,13500,14450,15400,16400,17350],
+  "Kuwait":[5460,5915,6695,7540,8320,9100,9945,10725,11570,12350,13130],
+  "Kyrgyzstan":[6100,6450,7200,7850,8600,9250,9950,10600,11350,12000,12650],
+  "Latvia":[5900,6500,7750,8950,10200,11505,12805,14105,15405,16640,17940],
+  "Lebanon":[6650,7150,8150,9000,9950,10900,12025,13195,14365,15535,16705],
+  "Libya":[5450,6100,7450,8700,9950,11200,12450,13700,14950,16250,17500],
+  "Lithuania":[6305,6955,8255,9555,10855,12090,13390,14690,15990,17290,18525],
+  "Luxembourg":[5785,6500,7930,9360,10790,12155,13585,15015,16445,17810,19240],
+  "Macao":[6160,6490,8450,9230,10075,10855,11635,12415,13195,13975,14820],
+  "Madagascar":[7150,7600,8550,9400,10250,11350,12200,13100,13950,14850,15700],
+  "Malaysia":[6875,7205,7810,8415,8965,9570,10175,10780,11385,11990,12595],
+  "Maldives":[4900,5060,5335,5610,5885,6160,6380,6655,6930,7205,7425],
+  "Malta":[5950,6550,7800,9000,10250,11450,12650,13850,15050,16300,17500],
+  "Mauritius":[5500,6215,7590,9020,10395,11770,13200,14575,15950,17380,18755],
+  "Mexico":[9200,10600,13350,16100,18850,21600,24350,27100,29800,32550,35300],
+  "Moldova (Rep. of)":[6250,6900,8000,9100,10200,11200,12300,13400,14500,15550,16650],
+  "Morocco":[5550,6400,7900,9450,11000,12550,14100,15550,17100,18650,20200],
+  "Myanmar":[3795,4125,4620,5170,5720,7410,8060,8060,8060,8470,9020],
+  "Nepal":[5250,5500,5950,6400,6800,7900,8350,8800,9250,9650,10050],
+  "Netherlands (Kingdom of the)":[7215,7930,9425,10855,12285,13715,15210,16640,18070,19500,20995],
+  "New Zealand":[6400,7300,9150,11700,14235,17350,19240,21775,24310,26845,29380],
+  "Nigeria":[6695,7475,8905,10400,11830,13260,14755,16185,17680,19110,20605],
+  "Norway":[11245,12025,13455,14820,16250,17680,19110,20475,21905,23335,24765],
+  "Oman":[7150,7540,8125,8775,9425,10075,10660,11310,11960,12545,13195],
+  "Pakistan":[5060,5335,5830,6250,6765,7260,7755,8250,8745,9240,9735],
+  "Panama":[7100,8550,11350,14100,16800,19550,22300,25050,27800,30550,33200],
+  "Papua New Guinea":[6710,7645,9460,11330,13145,14960,16775,18590,20460,22275,24090],
+  "Peru":[7150,8600,11450,14250,17050,19850,22650,25450,28250,31100,33900],
+  "Philippines":[5150,5600,7540,7540,8000,10400,11310,12285,13195,14105,15080],
+  "Poland":[6305,6955,8255,9555,10855,12090,13390,14690,15990,17290,18525],
+  "Portugal":[5850,6695,8320,9880,11505,13130,14755,16315,17940,19565,21125],
+  "Qatar":[6955,6955,7590,8690,9845,10945,12100,13200,14355,15455,16610],
+  "Romania":[6750,7350,8550,9650,10750,11750,12850,13950,15050,16150,17250],
+  "Russian Federation":[5785,6500,7865,9295,10660,16250,17615,18980,20410,21775,23205],
+  "Rwanda":[5700,6250,7250,8200,9150,10050,11050,12000,12950,13850,14800],
+  "Saudi Arabia":[7930,8385,9230,10140,11050,11895,12805,13715,14560,15470,16380],
+  "Senegal":[5650,6550,8300,10000,11700,13400,15200,16900,18600,20300,22000],
+  "Serbia":[6305,6955,8190,9425,10660,11895,13130,14365,15600,16835,18135],
+  "Seychelles":[5050,5350,5950,6500,7000,8050,8550,9100,9650,10100,10650],
+  "Singapore":[5980,6305,6890,7475,8125,8710,9295,9880,10530,11115,11700],
+  "Slovenia":[6305,7020,8320,9685,10985,12350,13650,15015,16315,17680,18980],
+  "Solomon Islands":[4600,5400,6950,8350,9850,12750,14250,15750,17200,18700,20200],
+  "South Africa":[6750,7475,9295,11050,11050,12430,13915,15455,16995,18480,20020],
+  "Spain":[9150,9900,11450,13000,14450,15950,17500,19000,20500,22000,23500],
+  "Sweden":[9405,10010,11165,12265,13420,14575,15675,16830,17930,19085,20240],
+  "Switzerland":[9685,10400,11830,13260,14625,16055,17485,18915,20280,21710,23140],
+  "Syrian Arab Rep.":[5700,6200,7150,8050,8950,9850,10750,11650,12550,13500,14350],
+  "Taiwan":[5395,5850,6760,7670,8580,9490,10400,11310,12220,13130,14040],
+  "Tanzania (United Rep. of)":[6650,7100,8050,8900,9800,10650,11550,12400,13250,14150,15000],
+  "Thailand":[5655,5980,6630,7215,7865,8450,9100,9685,8750,9250,9700],
+  "Türkiye (Turkey)":[7900,8550,9650,10650,11750,12800,13900,14950,16050,17100,18150],
+  "UAE (United Arab Emirates)":[6105,6435,7000,7590,8150,8745,9350,9900,10505,11055,11660],
+  "Uganda":[7150,7650,8600,9450,10400,11500,12450,13300,14200,15150,16000],
+  "Ukraine":[7315,7865,10465,11635,12805,13975,15210,16380,17550,18720,19890],
+  "USA (United States of America)":[11505,12740,15210,17680,20150,24050,26450,28900,31300,33700,36150],
+  "Viet Nam":[7900,8200,8840,9555,10205,10920,11570,12285,12935,13650,14300],
+  "Zambia":[5350,5850,6950,8000,8950,10000,11000,12050,13050,14100,15150],
+  "Zimbabwe":[5300,5850,6900,7900,8900,9900,10950,11950,12950,13950,14950]
+};
+
+// Common search aliases
+const ALIASES = {
+  "uk":"Great Britain (United Kingdom)","england":"Great Britain (United Kingdom)","britain":"Great Britain (United Kingdom)",
+  "us":"USA (United States of America)","america":"USA (United States of America)","united states":"USA (United States of America)",
+  "dubai":"UAE (United Arab Emirates)","emirates":"UAE (United Arab Emirates)","abu dhabi":"UAE (United Arab Emirates)",
+  "south korea":"Korea South (Rep. of)","korea":"Korea South (Rep. of)","north korea":"Korea North (Dem. People's Rep. of)",
+  "holland":"Netherlands (Kingdom of the)","vietnam":"Viet Nam","turkey":"Türkiye (Turkey)","russia":"Russian Federation",
+  "czech":"Czechia (Czech Rep)","czech republic":"Czechia (Czech Rep)","saudia":"Saudi Arabia","aus":"Australia","nz":"New Zealand"
+};
+
+const ALL_COUNTRIES = Object.keys(AIR_COUNTRIES).sort();
+let selectedCountry = "USA (United States of America)";
+
+const countryInput = document.getElementById("countryInput");
+const dropdown = document.getElementById("dropdown");
+const weightInput = document.getElementById("weightInput");
+const unitSelect = document.getElementById("unitSelect");
+const usdRateInput = document.getElementById("usdRate");
+
+countryInput.value = selectedCountry;
+
+function fmt(n) { return "Rs. " + Number(n).toLocaleString("en-US"); }
+function fmtUsd(n) {
+  const r = parseFloat(usdRateInput.value);
+  return (r > 0) ? `≈ $${(n / r).toFixed(2)} USD` : "";
+}
+
+function setWeight(val, unit) {
+  weightInput.value = val;
+  unitSelect.value = unit;
+  calculate();
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  ["calc","special","rules"].forEach(t => {
+    document.getElementById("tab-" + t).classList.toggle("hidden", t !== id);
+  });
+}
+
+function renderDropdown(query) {
+  const q = query.trim().toLowerCase();
+  const aliasMatch = ALIASES[q];
+  let matches = ALL_COUNTRIES.filter(c => c.toLowerCase().includes(q));
+  if (aliasMatch && !matches.includes(aliasMatch)) matches.unshift(aliasMatch);
+  else if (aliasMatch) { matches = [aliasMatch, ...matches.filter(c => c !== aliasMatch)]; }
+  matches = matches.slice(0, 30);
+
+  if (!matches.length) {
+    dropdown.innerHTML = `<div class="drop-item" style="color:var(--muted)">No country found</div>`;
+  } else {
+    dropdown.innerHTML = matches.map(c => `
+      <div class="drop-item" onclick="selectCountry('${c.replace(/'/g, "\\'")}')">
+        <span>${c}</span>
+        <span class="group-pill">Group ${AIR_COUNTRIES[c]}</span>
+      </div>
+    `).join("");
+  }
+  dropdown.classList.add("open");
+}
+
+function selectCountry(c) {
+  selectedCountry = c;
+  countryInput.value = c;
+  dropdown.classList.remove("open");
+  calculate();
+}
+
+countryInput.addEventListener("focus", () => { countryInput.select(); renderDropdown(""); });
+countryInput.addEventListener("input", e => renderDropdown(e.target.value));
+document.addEventListener("click", e => { if (!e.target.closest(".search-wrap")) dropdown.classList.remove("open"); });
+weightInput.addEventListener("input", calculate);
+unitSelect.addEventListener("change", calculate);
+usdRateInput.addEventListener("input", calculate);
+
+function getSlabPrice(slabs, weightG) {
+  for (const [limit, price] of slabs) {
+    if (weightG <= limit) return { price, limit };
+  }
+  return null;
+}
+
+function calculate() {
+  const c = selectedCountry;
+  const group = AIR_COUNTRIES[c];
+  const rawW = parseFloat(weightInput.value);
+  const weightG = unitSelect.value === "kg" ? rawW * 1000 : rawW;
+  const resultsArea = document.getElementById("resultsArea");
+
+  if (!group || !weightG || weightG <= 0) {
+    resultsArea.innerHTML = `<div class="panel">Please select a valid country and enter a weight greater than 0.</div>`;
+    return;
+  }
+
+  let addonTotal = 0;
+  const addonList = [];
+  if (document.getElementById("optReg").checked) { addonTotal += 1550; addonList.push("Reg Rs.1,550"); }
+  if (document.getElementById("optIns").checked) { addonTotal += 1700; addonList.push("Ins Rs.1,700"); }
+  if (document.getElementById("optAr").checked)  { addonTotal += 500;  addonList.push("AR Rs.500"); }
+  if (document.getElementById("optLate").checked){ addonTotal += 50;   addonList.push("Late Rs.50"); }
+
+  const cards = [];
+
+  // 1. TDS (Tracked Delivery Service - Max 2kg)
+  if (weightG <= 2000) {
+    const addSlabs = Math.ceil(Math.max(0, weightG - 50) / 50);
+    const base = AIR_RATES.tdsF[group] + addSlabs * AIR_RATES.tdsA[group];
+    cards.push({
+      name: "Tracked Delivery Service (TDS)",
+      sub: "Air Mail • Tracked • Max 2kg • Cash Only",
+      tracked: true,
+      price: base + addonTotal,
+      formula: `First 50g: Rs.${AIR_RATES.tdsF[group]} + ${addSlabs} × 50g (Rs.${AIR_RATES.tdsA[group]})`
+    });
+  } else {
+    cards.push({ name:"Tracked Delivery Service (TDS)", sub:"Air Mail • Tracked • Max 2kg", disabled:true, reason:"Exceeds 2kg limit" });
+  }
+
+  // 2. U-Packet / Small Packet (Max 2kg)
+  if (weightG <= 2000) {
+    const addSlabs = Math.ceil(Math.max(0, weightG - 50) / 50);
+    const base = AIR_RATES.upackF[group] + addSlabs * AIR_RATES.upackA[group];
+    cards.push({
+      name: "U-Packet / Small Packet",
+      sub: "Air Mail • Untracked • Max 2kg • Cash Only + CN22 (3 copies)",
+      tracked: false,
+      price: base + addonTotal,
+      formula: `First 50g: Rs.${AIR_RATES.upackF[group]} + ${addSlabs} × 50g (Rs.${AIR_RATES.upackA[group]})`
+    });
+  } else {
+    cards.push({ name:"U-Packet / Small Packet", sub:"Air Mail • Untracked • Max 2kg", disabled:true, reason:"Exceeds 2kg limit" });
+  }
+
+  // 3. EMS (104 countries, up to 5kg built-in)
+  if (EMS_DATA[c]) {
+    if (weightG <= 5000) {
+      const idx = EMS_SLABS_G.findIndex(w => weightG <= w);
+      const base = EMS_DATA[c][idx];
+      cards.push({
+        name: "EMS (Express Mail Service)",
+        sub: `Fastest Air Express • Tracked • Slab: up to ${EMS_SLABS_G[idx] >= 1000 ? (EMS_SLABS_G[idx]/1000)+'kg' : EMS_SLABS_G[idx]+'g'}`,
+        tracked: true,
+        price: base + addonTotal,
+        formula: `Official EMS fixed slab rate (Max limit varies by destination up to 30kg)`
+      });
+    } else {
+      cards.push({ name:"EMS (Express Mail Service)", sub:"Available for this country (up to 30kg)", disabled:true, reason:"Built-in EMS table covers up to 5kg — check Circular 24/2026 for 5.5–30kg" });
+    }
+  } else {
+    cards.push({ name:"EMS (Express Mail Service)", sub:"Express Courier", disabled:true, reason:"Not listed in EMS country list" });
+  }
+
+  // 4. Air Parcel (105 countries, max 30kg)
+  if (PARCEL_DATA[c]) {
+    if (weightG <= 30000) {
+      const [f500, a500] = PARCEL_DATA[c];
+      const addSlabs = Math.ceil(Math.max(0, weightG - 500) / 500);
+      const base = f500 + addSlabs * a500;
+      cards.push({
+        name: "Air Parcel",
+        sub: "Air • Tracked • Max 30kg • Cash Only + CN23 (5 copies)",
+        tracked: true,
+        price: base + addonTotal,
+        formula: `First 500g: Rs.${f500} + ${addSlabs} × 500g (Rs.${a500})`
+      });
+    } else {
+      cards.push({ name:"Air Parcel", sub:"Max 30kg", disabled:true, reason:"Exceeds 30kg limit" });
+    }
+  }
+
+  // 5. SAL Parcel (105 countries, max 30kg)
+  if (PARCEL_DATA[c]) {
+    if (weightG <= 30000) {
+      const [,, sf500, sa500] = PARCEL_DATA[c];
+      const addSlabs = Math.ceil(Math.max(0, weightG - 500) / 500);
+      const base = sf500 + addSlabs * sa500;
+      cards.push({
+        name: "SAL Parcel (Surface Air Lifted)",
+        sub: "Economy Air/Surface • Max 30kg • Cash Only + CN23",
+        tracked: true,
+        price: base + addonTotal,
+        formula: `First 500g: Rs.${sf500} + ${addSlabs} × 500g (Rs.${sa500})`
+      });
+    }
+  }
+
+  // 6. Air Mail Letter & Printed Matter (Max 2kg)
+  if (weightG <= 2000) {
+    const add10 = Math.ceil(Math.max(0, weightG - 20) / 10);
+    const lBase = AIR_RATES.letterF[group] + add10 * AIR_RATES.letterA[group];
+    cards.push({
+      name: "Air Mail Letter (Documents Only)",
+      sub: "Documents only • Max 2kg • Stamps accepted",
+      tracked: false,
+      price: lBase + addonTotal,
+      formula: `First 20g: Rs.${AIR_RATES.letterF[group]} + ${add10} × 10g (Rs.${AIR_RATES.letterA[group]})`
+    });
+    const pBase = AIR_RATES.printF[group] + add10 * AIR_RATES.printA[group];
+    cards.push({
+      name: "Air Mail Printed Matter",
+      sub: "Books / Papers only • Max 2kg • Stamps accepted",
+      tracked: false,
+      price: pBase + addonTotal,
+      formula: `First 20g: Rs.${AIR_RATES.printF[group]} + ${add10} × 10g (Rs.${AIR_RATES.printA[group]})`
+    });
+  }
+
+  // 7. Postcard & Aerogramme (Flat)
+  cards.push({
+    name: "Post Card / Aerogramme (Air Mail)",
+    sub: "Flat rates • Stamps accepted",
+    tracked: false,
+    price: AIR_RATES.postcard[group] + addonTotal,
+    formula: `Post Card (Group ${group}): Rs.${AIR_RATES.postcard[group]} | Aerogramme (All): Rs.${AIR_RATES.aero}`
+  });
+
+  // 8. Sea Mail & Sea Parcel (38 countries)
+  if (SEA_PARCEL[c]) {
+    if (weightG <= 30000) {
+      const [spF, spA] = SEA_PARCEL[c];
+      const addKg = Math.ceil(Math.max(0, weightG - 1000) / 1000);
+      const base = spF + addKg * spA;
+      cards.push({
+        name: "Sea Parcel (Surface)",
+        sub: "Sea Mail • Cash Only + CN23",
+        tracked: true,
+        price: base + addonTotal,
+        formula: `First 1kg: Rs.${spF} + ${addKg} × 1kg (Rs.${spA})`
+      });
+    }
+    const seaPkt = getSlabPrice(SEA_MAIL.packets, weightG);
+    if (seaPkt) {
+      cards.push({
+        name: "Sea Mail Small Packet",
+        sub: `Sea Mail • Slab: up to ${seaPkt.limit}g (Max 1kg)`,
+        tracked: false,
+        price: seaPkt.price + addonTotal,
+        formula: `Flat Sea Mail small packet slab (Rs.${seaPkt.price})`
+      });
+    }
+    const seaLet = getSlabPrice(SEA_MAIL.letters, weightG);
+    if (seaLet) {
+      cards.push({
+        name: "Sea Mail Letter / Printed Matter",
+        sub: `Sea Mail • Slab: up to ${seaLet.limit}g (Max 2kg)`,
+        tracked: false,
+        price: seaLet.price + addonTotal,
+        formula: `Letter: Rs.${seaLet.price} | Printed Matter: Rs.${getSlabPrice(SEA_MAIL.printed, weightG).price}`
+      });
+    }
+  }
+
+  // Highlight cheapest tracked option for parcels/packets
+  const trackedCards = cards.filter(x => !x.disabled && x.tracked);
+  const cheapestTracked = trackedCards.length ? trackedCards.reduce((a, b) => a.price < b.price ? a : b) : null;
+
+  const weightLabel = weightG >= 1000 ? `${(weightG/1000).toFixed(2).replace(/\.00$/,'')} kg (${Math.round(weightG)}g)` : `${Math.round(weightG)} g`;
+
+  resultsArea.innerHTML = `
+    <div class="country-banner">
+      <h2 class="country-title">${c} — ${weightLabel}</h2>
+      <div class="tags">
+        <span class="tag tag-red">Air Group ${group}</span>
+        ${EMS_DATA[c] ? '<span class="tag tag-green">EMS ✓</span>' : '<span class="tag tag-gray">No EMS</span>'}
+        ${PARCEL_DATA[c] ? '<span class="tag tag-blue">Air/SAL Parcel ✓</span>' : '<span class="tag tag-gray">No Parcel</span>'}
+        ${SEA_PARCEL[c] ? '<span class="tag tag-blue">Sea Mail ✓</span>' : '<span class="tag tag-gray">No Sea Mail</span>'}
+      </div>
+    </div>
+    <div class="cards">
+      ${cards.map(card => {
+        const isBest = cheapestTracked && card === cheapestTracked;
+        if (card.disabled) {
+          return `<div class="rate-card disabled">
+            <div>
+              <div class="rc-name">${card.name}</div>
+              <div class="rc-sub">${card.sub}</div>
+            </div>
+            <div class="rc-formula" style="color:#b91c1c;font-weight:600;">${card.reason}</div>
+          </div>`;
+        }
+        return `<div class="rate-card ${isBest ? 'highlight' : ''}">
+          <div>
+            <div class="rc-top">
+              <div class="rc-name">${card.name}</div>
+              ${isBest ? '<span class="tag tag-green">Cheapest Tracked</span>' : ''}
+            </div>
+            <div class="rc-sub">${card.sub}</div>
+            <div class="rc-price">${fmt(card.price)}</div>
+            <div class="rc-usd">${fmtUsd(card.price)}</div>
+          </div>
+          <div class="rc-formula">
+            ${card.formula}${addonList.length ? `<br>+ Add-ons: ${addonList.join(", ")}` : ""}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="notice">
+      <strong>⚠️ Important (Circular 24/2026):</strong> All services listed in the Gazette may not be operational for every country at all times. Confirm active air/sea dispatch countries with Sri Lanka Post (Hotline <strong>1950</strong> / 011-2320017) before posting.
+    </div>
+  `;
+}
+
+calculate();
+</script>
+</body>
+</html>
